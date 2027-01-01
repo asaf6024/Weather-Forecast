@@ -65,6 +65,14 @@ export const deleteFavorites = () => {
     }
 };
 
+export const replaceFavorite = (oldId, favorite) => {
 
+    return (dispatch) => {
+        dispatch({
+            type: "REPLACE_FAVORITE",
+            payload: { oldId, favorite }
+        });
 
-
+        return Promise.resolve();
+    }
+};

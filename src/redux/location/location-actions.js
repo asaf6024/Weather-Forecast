@@ -1,38 +1,17 @@
-import Api from "../../utilis/Api";
+import { searchCities } from "../../api/openMeteo";
 
-export const getLocationsByName = (search) => async dispatch => {
+let lastRequestId = 0;
+
+export const searchLocations = (query) => async dispatch => {
+    const requestId = ++lastRequestId;
+    dispatch({ type: 'SEARCH_LOCATIONS_REQUEST', requestId });
+
     try {
-
-        const res = await Api.get(`locations/v1/cities/autocomplete?apikey=${process.env.REACT_APP_API_KEY}&q=${search}`)
-
-        dispatch({
-            type: 'GET_LOCATIONS_BY_NAME',
-            payload: res.data
-        })
-
-
-        return Promise.resolve();
-
+        const results = await searchCities(query);
+        dispatch({ type: 'SEARCH_LOCATIONS_SUCCESS', requestId, payload: results });
     }
     catch (e) {
         console.log(e);
+        dispatch({ type: 'SEARCH_LOCATIONS_FAILURE', requestId, error: 'City search failed. Please try again.' });
     }
-}
-
-export const getLocationByGeoposition = (lat, lon) => async dispatch => {
-    try {
-
-        const res = await Api.get(`locations/v1/cities/geoposition/search?apikey=${process.env.REACT_APP_API_KEY}&q=${lat},${lon}`)
-
-        dispatch({
-            type: 'GET_LOCATION_BY_GEOPOSITION',
-            payload: res.data
-        })
-
-        return Promise.resolve();
-
-    }
-    catch (e) {
-        console.log(e);
-    }
-}
+};

@@ -1,17 +1,25 @@
 const initialState = {
-    location: [],
-    geoPosition: []
+    results: [],
+    error: null,
+    requestId: 0
 };
 
-export default function (state = initialState, action) {
+export default function locationReducer(state = initialState, action) {
+
+    if (action.type === "SEARCH_LOCATIONS_REQUEST")
+        return { ...state, error: null, requestId: action.requestId };
+
+    // ignore responses of requests that were replaced by a newer one
+    if (action.requestId !== state.requestId)
+        return state;
 
     switch (action.type) {
 
-        case "GET_LOCATIONS_BY_NAME":
-            return { location: action.payload };
+        case "SEARCH_LOCATIONS_SUCCESS":
+            return { ...state, results: action.payload };
 
-        case "GET_LOCATION_BY_GEOPOSITION":
-            return { geoPosition: action.payload };
+        case "SEARCH_LOCATIONS_FAILURE":
+            return { ...state, results: [], error: action.error };
 
         default:
             return state;

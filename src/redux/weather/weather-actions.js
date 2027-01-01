@@ -1,37 +1,17 @@
-import Api from "../../utilis/Api";
+import { getWeather } from "../../api/openMeteo";
 
-export const getCurrentWeather = (search) => async dispatch => {
+let lastRequestId = 0;
+
+export const fetchWeather = (city) => async dispatch => {
+    const requestId = ++lastRequestId;
+    dispatch({ type: 'FETCH_WEATHER_REQUEST', requestId });
+
     try {
-
-        const res = await Api.get(`currentconditions/v1/${search}?apikey=${process.env.REACT_APP_API_KEY}`)
-
-        dispatch({
-            type: 'GET_CURRENT_WEATHER',
-            payload: res.data
-        })
-
-        return Promise.resolve();
-
+        const weather = await getWeather(city.latitude, city.longitude);
+        dispatch({ type: 'FETCH_WEATHER_SUCCESS', requestId, payload: { cityId: city.id, ...weather } });
     }
     catch (e) {
         console.log(e);
+        dispatch({ type: 'FETCH_WEATHER_FAILURE', requestId, error: 'Could not load the weather. Please try again.' });
     }
-}
-
-export const getForecast = (search) => async dispatch => {
-    try {
-
-        const res = await Api.get(`forecasts/v1/daily/5day/${search}?apikey=${process.env.REACT_APP_API_KEY}`)
-
-        dispatch({
-            type: 'GET_FORECAST',
-            payload: res.data
-        })
-
-        return Promise.resolve();
-
-    }
-    catch (e) {
-        console.log(e);
-    }
-}
+};

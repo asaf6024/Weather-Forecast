@@ -1,14 +1,10 @@
-
-// let degreeFromStorage = JSON.parse(localStorage.getItem('degree'))
-
 const initialState = {
-    // degree: degreeFromStorage != null ? degreeFromStorage : 'Celsius'
     degree: 'Celsius'
 
 };
 
 
-export default function (state = initialState, action) {
+export default function degreesReducer(state = initialState, action) {
 
     switch (action.type) {
 

@@ -1,57 +1,33 @@
 import { MDBCol, MDBRow, MDBIcon } from 'mdbreact'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import _ from "lodash";
-import { useHistory } from 'react-router-dom';
 
 //components
 import MyModal from '../../../components/Modal/MyModal'
+import ErrorMessage from '../../../components/ErrorMessage/ErrorMessage'
 
 //css
 import './search.css'
 
-//fakeApi
-// import { cityObj } from '../../../dist/obj/fakeApi';
-
 //Redux
 import { useSelector, useDispatch } from 'react-redux'
-import { getLocationsByName } from '../../../redux/location/location-actions'
+import { searchLocations } from '../../../redux/location/location-actions'
 
 const Search = (props) => {
 
     const dispatch = useDispatch()
-    const history = useHistory()
-    const [locations, setLocations] = useState([])
     const [displayFounded, setDisplayFounded] = useState('none')
     const [modalShow, setModalShow] = useState(false)
 
-    let locationState = useSelector((state) => state.locationReducer.location)
-
-    //Set location STATE returned from api
-    useEffect(() => {
-        setLocations(locationState)
-
-    }, [locationState])
+    const { results: locations, error } = useSelector((state) => state.locationReducer)
 
     //Serach after 0.5 second of typing
-    const debounceFindCity = _.debounce((e) => {
-
-        props.setLat('')
-        props.setLon('')
+    const debounceFindCity = useMemo(() => _.debounce((query) => {
         setDisplayFounded('block')
+        dispatch(searchLocations(query))
+    }, 500), [dispatch])
 
-        //initial favorites STATE when searching
-        history.push({
-            state: undefined
-        })
-
-        // //**fake api**
-        // setLocations(cityObj)
-
-        //**api**
-        dispatch(getLocationsByName(e.target.value)).then((res) => {
-
-        })
-    }, 500);
+    useEffect(() => debounceFindCity.cancel, [debounceFindCity])
 
     //validate typing only in English
     const validateEnglishLetters = (e) => {
@@ -64,7 +40,7 @@ const Search = (props) => {
             setModalShow(true)
         }
         else
-            return debounceFindCity(e)
+            debounceFindCity(e.target.value)
     }
 
     const styleOfSearchedDiv = (locations) => {
@@ -85,19 +61,18 @@ const Search = (props) => {
                             onChange={(e) =>
                                 validateEnglishLetters(e)
                             }
-                            onFocus={(e) => locations != null && locations.length > 0 ?
-                                validateEnglishLetters(e)
-                                : setDisplayFounded('none')
-                            }
+                            onFocus={() => setDisplayFounded(locations.length > 0 ? 'block' : 'none')}
                         />
                     </form>
                 </MDBCol>
             </MDBRow>
 
+            {error && <ErrorMessage message={error} />}
+
             <MDBRow>
                 <MDBCol sm='12'>
                     {
-                        locations != null && locations.length > 0 &&
+                        locations.length > 0 &&
                         <div className='locationsFounded text-center'
                             style={styleOfSearchedDiv(locations)}
                         >
@@ -106,15 +81,13 @@ const Search = (props) => {
                                     onClick={() => setDisplayFounded('none')}
                                 ></i>
                             </div>
-                            {locations.slice(0, 10).map((l, index) => {
-                                return <p key={index} onClick={() => {
-                                    props.setCityKey(l.Key)
-                                    props.setCityName(`${l.LocalizedName}, ${l.Country.LocalizedName}`)
-                                    props.setCountryId(l.Country.ID)
+                            {locations.slice(0, 10).map((l) => {
+                                return <p key={l.id} onClick={() => {
+                                    props.onSelect(l)
                                     setDisplayFounded('none')
                                 }}>
-                                    <span className='font-weight-bolder'>{l.LocalizedName}</span>,&nbsp;
-                                    <span className='fontVarianteSmallCaps font-weight-bolder'> {l.Country.LocalizedName}</span>
+                                    <span className='font-weight-bolder'>{l.name}</span>,&nbsp;
+                                    <span className='fontVarianteSmallCaps font-weight-bolder'> {l.country}</span>
                                 </p>
                             })
                             }
@@ -123,7 +96,6 @@ const Search = (props) => {
                 </MDBCol>
             </MDBRow>
 
-            <MyModal />
             <MyModal
                 headlineText=''
                 headlineBody='Only English is allowed'

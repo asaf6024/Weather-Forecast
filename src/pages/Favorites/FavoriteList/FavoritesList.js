@@ -1,12 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { MDBCard, MDBCol, MDBRow } from "mdbreact";
 import { useHistory } from 'react-router-dom';
-import { toFahrenheit } from 'celsius'
-import _ from "lodash";
 import { MDBTooltip } from 'mdbreact'
 
-//object
-import imagesOfWeather from "../../../dist/obj/imagesOfWeather";
+import { describeWeather } from '../../../utilis/weatherCodes';
+import { STORAGE_KEY, formatDegrees } from '../../../utilis/favorites';
 
 //css
 import './favoriteList.css'
@@ -14,80 +12,46 @@ import './favoriteList.css'
 // Redux
 import { useSelector, useDispatch } from 'react-redux'
 import { Link } from "react-router-dom";
-import { getFavorites, deleteFavoriteById } from '../../../redux/favorites/favorites-actions';
+import { deleteFavoriteById } from '../../../redux/favorites/favorites-actions';
 
 const FavoriteList = () => {
 
-    const [favoritesItems, setFavoritesItems] = useState([])
     const dispatch = useDispatch()
     const history = useHistory()
 
     //redux STATES
-    let favoritesState = useSelector((state) => state.favoritesReducer.favorites)
-    let degreeState = useSelector((state) => state.degreesReducer.degree)
+    const favorites = useSelector((state) => state.favoritesReducer.favorites)
+    const degreeState = useSelector((state) => state.degreesReducer.degree)
 
-    //get FAVORITES when page renderd
+    //update local storage
     useEffect(() => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+    }, [favorites])
 
-        dispatch(getFavorites()).then(() => {
-            setFavoritesItems(favoritesState)
-        })
-
-        //delete current local storage
-        localStorage.removeItem('favoritesStorage')
-
-        //add a new local storage
-        localStorage.setItem('favoritesStorage', JSON.stringify(favoritesState));
-
-    }, [favoritesState])
-
-
+    //delete favorite selected after 0.5 second, once it faded out
     const deleteFavorite = (id) => {
         document.getElementById(`favoritecard${id}`).classList.add('fadeOut')
-        debounceDeleteFavorite(id)
+        setTimeout(() => dispatch(deleteFavoriteById(id)), 500)
     }
-
-    //delete favorite selected after 0.5 second 
-    const debounceDeleteFavorite = _.debounce((id) => {
-
-        dispatch(deleteFavoriteById(id)).then(() => {
-            // 
-            setFavoritesItems(favoritesState)
-        })
-    }, 500);
 
     return (
         <MDBRow>
             {
-                favoritesItems.length > 0 ?
-                    favoritesItems.map(f => {
+                favorites.length > 0 ?
+                    favorites.map(f => {
                         return <MDBCol sm='12' lg='4' className='text-center marginAuto animated fadeIn animated fadeIn' key={f.ID}>
 
                             <MDBCard id={`favoritecard${f.ID}`} style={{ margin: '15px' }}
                                 className='customCard cursorPointer animated'
                                 onClick={(e) => {
 
-                                    if (e.target.className != 'card__overlay'
-                                        && e.target.className != 'card__description bg-danger'
-                                        && e.target.tagName != 'A'
-                                        && e.target.tagName != 'I') {
+                                    //clicks on the delete overlay must not open the city
+                                    if (e.target.className !== 'card__overlay'
+                                        && e.target.className !== 'card__description bg-danger'
+                                        && e.target.tagName !== 'A'
+                                        && e.target.tagName !== 'I') {
 
-                                        history.push({
-                                            pathname: '/',
-                                            state: {
-                                                cityFromFavorites: {
-                                                    cityKey: f.ID,
-                                                    cityName: f.Name,
-                                                    Temperature: {
-                                                        Metric: {
-                                                            Value: f.Degrees
-                                                        }
-                                                    },
-                                                    CountryId: f.CountryId,
-                                                    WeatherText: f.Current
-                                                }
-                                            }
-                                        })
+                                        history.push({ pathname: '/', state: { favorite: f } })
                                     }
 
                                 }}>
@@ -95,7 +59,7 @@ const FavoriteList = () => {
                                 {
                                     f.Name.split(',').map((n, index) => {
 
-                                        return index == 0 ?
+                                        return index === 0 ?
 
                                             <h2 key={`customHeadline${index}`}
                                                 className='customHeadline' style={{ marginTop: '50px' }}> {n}
@@ -113,15 +77,6 @@ const FavoriteList = () => {
 
                                                 </div>
 
-                                                {/* <div className="ribbon-wrapper-green">
-
-                                                    <div className="ribbon-green">
-                                                        <img className=''
-                                                            src={`https://www.countryflags.io/${f.CountryId != undefined ? f.CountryId : ''}/shiny/64.png`}>
-                                                        </img>
-                                                    </div>
-
-                                                </div> */}
                                             </div>
 
                                     })
@@ -130,29 +85,23 @@ const FavoriteList = () => {
                                 <p className='font-italic'>{f.Current}</p>
 
                                 {
-                                    imagesOfWeather.map(image => {
-                                        if (f.Current.includes(`${image.type}`)) {
-                                            return <img key={image.id}
-                                                className='imageOfWeather'
-                                                src={image.src}
-                                                alt={image.alt} height="50"
-                                            />
-                                        }
-                                    })
+                                    f.code !== undefined &&
+                                    <img className='imageOfWeather'
+                                        src={describeWeather(f.code).icon}
+                                        alt={describeWeather(f.code).label} height="50"
+                                    />
                                 }
 
                                 <p style={{ fontSize: 'x-large' }}>
-                                    {
-                                        degreeState == 'Celsius' ?
-                                            <span id='degrees'> {f.Degrees}° <sup></sup></span>
-                                            : <span id='degrees'> {toFahrenheit(f.Degrees)}<sup>℉</sup></span>
-                                    }
+                                    <span className='favoriteDegrees'>
+                                        {formatDegrees(f.Degrees, degreeState)}<sup>{degreeState === 'Celsius' ? '°' : '℉'}</sup>
+                                    </span>
                                 </p>
 
                                 <div className="card__overlay">
 
                                     <div className='card__description bg-danger'>
-                                        <a className='trashLink'>
+                                        <span className='trashLink'>
 
                                             <MDBTooltip
                                                 domElement
@@ -165,7 +114,7 @@ const FavoriteList = () => {
                                                 <span>Delete</span>
                                             </MDBTooltip>
 
-                                        </a>
+                                        </span>
                                     </div>
                                 </div>
 

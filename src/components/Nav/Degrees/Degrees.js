@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { MDBTooltip } from 'mdbreact'
 
 //css
@@ -9,39 +9,15 @@ import { useSelector, useDispatch } from 'react-redux'
 import { updateDegrees } from '../../../redux/degrees/degrees-actions'
 
 const Degrees = (props) => {
-    const [fahrenheitImg, setFahrenheitImg] = useState('')
-    const [celsiusImg, setCelsiusImg] = useState('')
     const dispatch = useDispatch()
 
     //redux STATE
     let degreeState = useSelector((state) => state.degreesReducer.degree)
 
-    useEffect(() => {
-        if (degreeState === 'Celsius')
-            setDegreesToCelsius()
-        else
-            setDegreesToFahrenheit()
-    }, [degreeState])
-
-    const setDegreesToFahrenheit = () => {
-
-        //set images
-        setFahrenheitImg('fahrenheitFull')
-        setCelsiusImg('celsiusEmpty')
-
-        //update state
-        dispatch(updateDegrees('Fahrenheit'))
-    }
-
-    const setDegreesToCelsius = () => {
-
-        //set images
-        setFahrenheitImg('fahrenheitEmpty')
-        setCelsiusImg('celsiusFull')
-
-        //update state
-        dispatch(updateDegrees('Celsius'))
-    }
+    //set images
+    const celsius = degreeState === 'Celsius'
+    const fahrenheitImg = celsius ? 'fahrenheitEmpty' : 'fahrenheitFull'
+    const celsiusImg = celsius ? 'celsiusFull' : 'celsiusEmpty'
 
     return (
         <div className='text-center degrees'>
@@ -54,7 +30,7 @@ const Degrees = (props) => {
                     alt='fahrenheit'
                     src={`../img/${fahrenheitImg}.png`}
                     style={{ background: props.color }}
-                    onClick={() => setDegreesToFahrenheit()}
+                    onClick={() => dispatch(updateDegrees('Fahrenheit'))}
                 ></img>
                 <span>Show degrees by Fahrenheit</span>
             </MDBTooltip>
@@ -68,7 +44,7 @@ const Degrees = (props) => {
                     alt='celsius'
                     src={`../img/${celsiusImg}.png`}
                     style={{ background: props.color }}
-                    onClick={() => setDegreesToCelsius()}
+                    onClick={() => dispatch(updateDegrees('Celsius'))}
                 ></img>
 
                 <span>Show degrees by Celsius</span>
