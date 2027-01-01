@@ -1,6 +1,7 @@
 import { toFahrenheit } from 'celsius';
 import { searchCities } from '../api/openMeteo';
 import { describeWeather } from './weatherCodes';
+import { DEFAULT_CITY } from './cities';
 
 export const STORAGE_KEY = 'favoritesStorage';
 
@@ -47,6 +48,10 @@ export const resolveFavoriteCity = async (favorite) => {
             latitude: favorite.latitude,
             longitude: favorite.longitude,
         };
+
+    // the old default city has a different name in Open-Meteo, a search would not find it
+    if (favorite.Name === cityLabel(DEFAULT_CITY))
+        return DEFAULT_CITY;
 
     const results = await searchCities(name);
     return results.find(c => favorite.CountryId

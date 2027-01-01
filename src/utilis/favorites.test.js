@@ -46,16 +46,19 @@ test('resolveFavoriteCity uses stored coordinates without searching', async () =
     expect(search).not.toHaveBeenCalled();
 });
 
+const oldLondon = { ID: '328328', Name: 'London, United Kingdom', CountryId: 'GB' };
+const london = { id: 'om:1', name: 'London', country: 'United Kingdom', countryCode: 'GB', latitude: 51.5, longitude: -0.1 };
+
 test('resolveFavoriteCity finds a legacy entry by name and country', async () => {
     const other = { ...telAviv, id: 'om:9', countryCode: 'US', country: 'United States' };
-    const search = jest.spyOn(api, 'searchCities').mockResolvedValue([other, telAviv]);
-    expect(await resolveFavoriteCity(legacy)).toEqual(telAviv);
-    expect(search).toHaveBeenCalledWith('Tel Aviv Port');
+    const search = jest.spyOn(api, 'searchCities').mockResolvedValue([other, london]);
+    expect(await resolveFavoriteCity(oldLondon)).toEqual(london);
+    expect(search).toHaveBeenCalledWith('London');
 });
 
 test('resolveFavoriteCity returns null when nothing matches the country', async () => {
-    jest.spyOn(api, 'searchCities').mockResolvedValue([{ ...telAviv, countryCode: 'US', country: 'United States' }]);
-    expect(await resolveFavoriteCity(legacy)).toBeNull();
+    jest.spyOn(api, 'searchCities').mockResolvedValue([{ ...london, countryCode: 'US', country: 'United States' }]);
+    expect(await resolveFavoriteCity(oldLondon)).toBeNull();
 });
 
 test.each([
@@ -83,4 +86,11 @@ test('upgrading a legacy entry never leaves two entries with the same id', () =>
         { favorites: [{ ID: '999' }, { ID: 'om:1' }], favorite: {} },
         { type: 'REPLACE_FAVORITE', payload: { oldId: '999', favorite: next } });
     expect(state.favorites).toEqual([next]);
+});
+
+// Open-Meteo knows the port as "Nemal Tel Aviv", so searching the old default name finds nothing
+test('resolveFavoriteCity opens a legacy default city without searching', async () => {
+    const search = jest.spyOn(api, 'searchCities').mockResolvedValue([]);
+    expect(await resolveFavoriteCity(legacy)).toEqual(telAviv);
+    expect(search).not.toHaveBeenCalled();
 });
