@@ -9,7 +9,10 @@ export const loadFavorites = () => {
     try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
         return Array.isArray(saved)
-            ? saved.filter(f => f && f.ID && typeof f.Name === 'string')
+            ? saved
+                .filter(f => f && typeof f.Name === 'string' && f.Name)
+                // the old app saved its default city without an ID
+                .map(f => f.ID ? f : { ...f, ID: `legacy:${f.Name}` })
             : [];
     } catch (e) {
         return [];

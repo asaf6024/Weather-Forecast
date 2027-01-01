@@ -26,8 +26,12 @@ const Home = () => {
 
     //city opened from the favorites page
     useEffect(() => {
-        if (!favorite)
+        //left the favorite before a city was found
+        if (!favorite) {
+            setFavoriteError(null)
+            setCity(current => current || DEFAULT_CITY)
             return
+        }
 
         let cancelled = false
         userChose.current = true
@@ -67,7 +71,8 @@ const Home = () => {
     const chooseCity = (chosen) => {
         userChose.current = true
         setFavoriteError(null)
-        setCity(chosen)
+        //a new object, so choosing the same city again reloads it
+        setCity({ ...chosen })
 
         if (favorite)
             history.replace({ pathname: '/' })

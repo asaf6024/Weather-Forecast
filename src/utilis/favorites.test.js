@@ -17,7 +17,7 @@ test.each(['{not json', '{"a":1}', 'null', '"text"'])('loadFavorites returns [] 
 });
 
 test('loadFavorites keeps legacy entries and drops broken ones', () => {
-    store(JSON.stringify([legacy, null, 5, { ID: '1' }, { Name: 'x' }, { ID: '2', Name: 7 }]));
+    store(JSON.stringify([legacy, null, 5, { ID: '1' }, { ID: '2', Name: 7 }, { Name: '' }]));
     expect(loadFavorites()).toEqual([legacy]);
 });
 
@@ -93,4 +93,16 @@ test('resolveFavoriteCity opens a legacy default city without searching', async 
     const search = jest.spyOn(api, 'searchCities').mockResolvedValue([]);
     expect(await resolveFavoriteCity(legacy)).toEqual(telAviv);
     expect(search).not.toHaveBeenCalled();
+});
+
+// the old app saved its default city with ID null
+test('loadFavorites keeps a legacy entry that has a name but no ID', () => {
+    store(JSON.stringify([{ ...legacy, ID: null }]));
+    expect(loadFavorites()).toEqual([{ ...legacy, ID: 'legacy:Tel Aviv Port, Israel' }]);
+});
+
+test('applying the same upgrade twice keeps the favorite', () => {
+    const action = { type: 'REPLACE_FAVORITE', payload: { oldId: '999', favorite: { ID: 'om:1', Name: 'London' } } };
+    const once = favoritesReducer({ favorites: [{ ID: '999' }], favorite: {} }, action);
+    expect(favoritesReducer(once, action).favorites).toEqual([{ ID: 'om:1', Name: 'London' }]);
 });

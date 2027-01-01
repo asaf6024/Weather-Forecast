@@ -82,3 +82,34 @@ test('explains when a legacy favorite cannot be found', async () => {
     await wait(() => expect(view.getByRole('alert').textContent).toBe('This saved city could not be found. Please search for it again.'));
     expect(view.container.querySelector('.spinner-border')).toBeNull();
 });
+
+const oldLondon = { ID: '999', Name: 'London, United Kingdom', CountryId: 'GB' };
+
+test('leaving a favorite that is still loading falls back to the default city', async () => {
+    api.searchCities.mockReturnValue(new Promise(() => { }));
+    const view = renderHome({ favorite: oldLondon });
+    act(() => view.history.push('/'));
+    await wait(() => expect(view.heading().textContent.trim()).toBe('Tel Aviv Port'));
+});
+
+test('leaving a favorite that was not found clears the message', async () => {
+    api.searchCities.mockResolvedValue([]);
+    const view = renderHome({ favorite: oldLondon });
+    await wait(() => view.getByRole('alert'));
+    act(() => view.history.push('/'));
+    await wait(() => expect(view.heading().textContent.trim()).toBe('Tel Aviv Port'));
+    expect(view.queryByRole('alert')).toBeNull();
+});
+
+test('choosing the same city again retries a failed weather request', async () => {
+    api.getWeather.mockResolvedValueOnce(weather).mockRejectedValueOnce(new Error('offline'));
+    const view = renderHome();
+    await wait(() => view.getByText('Current Weather'));
+    fireEvent.change(view.getByPlaceholderText('Search'), { target: { value: 'Lon' } });
+    await wait(() => view.getByText('United Kingdom'));
+    const result = () => view.container.querySelector('.locationsFounded p');
+    fireEvent.click(result());
+    await wait(() => view.getByRole('alert'));
+    fireEvent.click(result());
+    await wait(() => expect(view.heading().textContent.trim()).toBe('London'));
+});

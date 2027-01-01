@@ -49,6 +49,10 @@ export default function favoritesReducer(state = initialState, action) {
             };
 
         case "REPLACE_FAVORITE":
+            // already upgraded, e.g. the page was reloaded with the old entry in its history state
+            if (!state.favorites.some(f => f.ID === action.payload.oldId))
+                return state;
+
             return {
                 ...state,
                 favorites: state.favorites
