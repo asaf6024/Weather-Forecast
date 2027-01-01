@@ -51,7 +51,10 @@ export default function favoritesReducer(state = initialState, action) {
         case "REPLACE_FAVORITE":
             return {
                 ...state,
-                favorites: state.favorites.map(f => f.ID === action.payload.oldId ? action.payload.favorite : f)
+                favorites: state.favorites
+                    // the upgraded city may already be saved under its new id
+                    .filter(f => f.ID !== action.payload.favorite.ID)
+                    .map(f => f.ID === action.payload.oldId ? action.payload.favorite : f)
             };
 
         case "DELETE_FAVORITE_BY_ID":

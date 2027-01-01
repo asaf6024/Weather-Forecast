@@ -76,3 +76,11 @@ test('replaceFavorite swaps the entry in place', () => {
     const state = favoritesReducer({ favorites: [{ ID: 'a' }, legacy], favorite: {} }, dispatch.mock.calls[0][0]);
     expect(state.favorites).toEqual([{ ID: 'a' }, next]);
 });
+
+test('upgrading a legacy entry never leaves two entries with the same id', () => {
+    const next = { ID: 'om:1', Name: 'London' };
+    const state = favoritesReducer(
+        { favorites: [{ ID: '999' }, { ID: 'om:1' }], favorite: {} },
+        { type: 'REPLACE_FAVORITE', payload: { oldId: '999', favorite: next } });
+    expect(state.favorites).toEqual([next]);
+});
