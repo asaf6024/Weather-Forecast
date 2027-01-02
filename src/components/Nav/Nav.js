@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Navbar, Nav, NavItem } from 'react-bootstrap'
-import { useHistory } from 'react-router'
+import { useHistory, useLocation } from 'react-router-dom'
 
 //components
 import Theme from './Theme/Theme'
@@ -17,6 +17,7 @@ const NavPage = () => {
     const [bgDark, setBgDark] = useState(`inherit`)
     const [color, setColor] = useState(`white`)
     let history = useHistory()
+    const { pathname } = useLocation()
 
     //redux STATE
     let favoritesState = useSelector((state) => state.favoritesReducer.favorites)
@@ -24,7 +25,6 @@ const NavPage = () => {
     useEffect(() => {
 
         window.addEventListener("scroll", handleScroll);
-        document.getElementById('homeItem').classList.add('activeLink')
 
         return () => {
             window.removeEventListener("scroll", handleScroll);
@@ -46,21 +46,7 @@ const NavPage = () => {
         }
     };
 
-    const setActiveNav = (target, nav) => {
-        const el = document.querySelector('.activeLink');
-        try {
-            if (el.classList.contains("activeLink")) {
-                el.classList.remove("activeLink");
-            }
-        } catch (error) {
-
-        }
-
-        document.getElementById(nav).classList.add('activeLink')
-        history.push(target)
-
-    }
-
+    const activeClass = (path) => pathname === path ? 'activeLink' : ''
 
     return (
         <Navbar variant="dark" style={{ background: bgDark }} expand="lg" className='col-sm-12' id='navBar'>
@@ -76,14 +62,14 @@ const NavPage = () => {
                     <hr className='mobileHr' />
 
                     <NavItem className='navItem col-sm-12 col-lg-2 text-center'
-                        style={{ color }} onClick={(e) => setActiveNav('/', 'homeItem')}>
-                        <span id='homeItem'> Home</span>
+                        style={{ color }} onClick={() => history.push('/')}>
+                        <span className={activeClass('/')}> Home</span>
                     </NavItem>
                     <hr className='mobileHr' />
 
                     <NavItem className='navItem col-sm-12 col-lg-3 text-center'
-                        style={{ color }} onClick={(e) => setActiveNav('/favorites', 'favoriteItem')}>
-                        <span id='favoriteItem' > Favorites&nbsp; </span>
+                        style={{ color }} onClick={() => history.push('/favorites')}>
+                        <span className={activeClass('/favorites')}> Favorites&nbsp; </span>
                         <sup className={`badge badge-pill `} style={{ background: '#2f00ff4f' }}>
                             {favoritesState.length > 0 && favoritesState.length}
                         </sup>
