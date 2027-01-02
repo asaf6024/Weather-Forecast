@@ -9,6 +9,14 @@ A simple React Redux app that displays weather forecast of a chosen city:
 
 ![weather-forecast](https://user-images.githubusercontent.com/33829557/141985380-5d518e6f-2765-419e-945f-1a767185a2e9.gif)
 
+## Tech stack
+
+- **Framework:** React 17 with Create React App (`react-scripts` 5)
+- **State and routing:** Redux Toolkit, Redux, React Redux, Redux Thunk, React Router 5
+- **UI:** Bootstrap 5, React Bootstrap, MDBReact, Font Awesome
+- **Data and utilities:** Axios, Lodash, Moment, Celsius, dotenv
+- **Build and test:** `react-scripts` (start, build, test), Jest and React Testing Library, ESLint (`react-app` config)
+
 ## Getting started
 
 Fork the project, clone it locally and run `npm ci`.
