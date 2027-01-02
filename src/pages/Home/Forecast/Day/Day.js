@@ -17,7 +17,8 @@ const Day = ({ daily }) => {
     const unit = degreeState === 'Celsius' ? '°' : '℉'
 
     // whole degrees, converted from the exact Celsius value
-    const show = (celsius) => formatDegrees(degreeState === 'Celsius' ? Math.round(celsius) : celsius, degreeState)
+    // Math.round(null) is 0, so a missing value is passed on as it is
+    const show = (celsius) => formatDegrees(degreeState === 'Celsius' && celsius !== null ? Math.round(celsius) : celsius, degreeState)
 
     return daily.map((day, index) => {
         const weather = describeWeather(day.code)
