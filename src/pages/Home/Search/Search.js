@@ -31,7 +31,8 @@ const Search = (props) => {
 
     //validate typing only in English
     const validateEnglishLetters = (e) => {
-        const regex = /^[a-zA-Z0-9 ]/;
+        // city names also use hyphens, apostrophes and dots
+        const regex = /^[a-zA-Z0-9 '’.-]/;
         const chars = e.target.value.split('');
         const char = chars.pop();
 
@@ -40,7 +41,8 @@ const Search = (props) => {
             setModalShow(true)
         }
         else
-            debounceFindCity(e.target.value)
+            //phone keyboards type a curly apostrophe
+            debounceFindCity(e.target.value.replace(/’/g, "'"))
     }
 
     const styleOfSearchedDiv = (locations) => {
