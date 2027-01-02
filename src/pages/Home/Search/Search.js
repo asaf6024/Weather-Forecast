@@ -83,6 +83,7 @@ const Search = (props) => {
                             </div>
                             {locations.slice(0, 10).map((l) => {
                                 return <p key={l.id} onClick={() => {
+                                    debounceFindCity.cancel()
                                     props.onSelect(l)
                                     setDisplayFounded('none')
                                 }}>
